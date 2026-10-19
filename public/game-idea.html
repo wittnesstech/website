@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Physics Prototype: Lasers & Energy Fields</title>
+    <style>
+        body { margin: 0; background: #0a0a10; color: #fff; font-family: monospace; overflow: hidden; }
+        canvas { display: block; background: #050508; cursor: crosshair; }
+        #ui { position: absolute; top: 10px; left: 10px; z-index: 10; pointer-events: none; }
+        button { pointer-events: auto; background: #00ccff; color: #000; border: none; padding: 8px 16px; cursor: pointer; font-weight: bold; border-radius: 4px; }
+        button:hover { background: #66e0ff; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <a href="./index.html" style="position: fixed; top: 10px; right: 10px; z-index: 20; display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">
+            <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Wittness
+        </a>
+        <h2>ENERGY FIELD & LASER PROTOTYPE</h2>
+        <p>[W/S] Thrust/Brake | [Mouse] Aim | [Left-Click] Laser | [Right-Click/Shift] Ship Shield Field</p>
+        <button onclick="resetGame()">Reset Simulation</button>
+    </div>
+    <canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let width = canvas.width = window.innerWidth;
+let height = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+});
+
+// Mouse & Keyboard Inputs
+const keys = {};
+const mouse = { x: width / 2, y: height / 2, down: false, rightDown: false };
+
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+window.addEventListener('mousedown', e => {
+    if (e.button === 0) mouse.down = true;
+    if (e.button === 2) mouse.rightDown = true;
+});
+window.addEventListener('mouseup', e => {
+    if (e.button === 0) mouse.down = false;
+    if (e.button === 2) mouse.rightDown = false;
+});
+window.addEventListener('contextmenu', e => e.preventDefault()); // Block right click menu
+
+// Vector Math Helper
+class Vector {
+    constructor(x = 0, y = 0) { this.x = x; this.y = y; }
+    add(v) { this.x += v.x; this.y += v.y; return this; }
+    sub(v) { this.x -= v.x; this.y -= v.y; return this; }
+    mult(n) { this.x *= n; this.y *= n; return this; }
+    div(n) { this.x /= n; this.y /= n; return this; }
+    mag() { return Math.sqrt(this.x * this.x + this.y * this.y); }
+    setMag(n) { return this.normalize().mult(n); }
+    normalize() { let m = this.mag(); if (m !== 0) this.div(m); return this; }
+    limit(max) { if (this.mag() > max) this.setMag(max); return this; }
+    heading() { return Math.atan2(this.y, this.x); }
+    copy() { return new Vector(this.x, this.y); }
+    static dist(v1, v2) { return Math.hypot(v1.x - v2.x, v1.y - v2.y); }
+    static fromAngle(angle) { return new Vector(Math.cos(angle), Math.sin(angle)); }
+}
+
+// Player Ship with Energy Shield Field
+class Ship {
+    constructor(x, y) {
+        this.pos = new Vector(x, y);
+        this.vel = new Vector(0, 0);
+        this.acc = new Vector(0, 0);
+        this.angle = 0;
+        this.radius = 12;
+        this.cooldown = 0;
+        this.fieldRadius = 140;
+        this.fieldActive = false;
+    }
+
+    applyForce(force) { this.acc.add(force); }
+
+    update() {
+        // Aim at mouse cursor
+        let targetAngle = Math.atan2(mouse.y - this.pos.y, mouse.x - this.pos.x);
+        this.angle = targetAngle;
+
+        // Force Integration
+        this.vel.add(this.acc);
+        this.vel.mult(0.98); // Space Drag
+        this.pos.add(this.vel);
+        this.acc.mult(0);
+
+        // Field toggle state
+        this.fieldActive = mouse.rightDown || keys['ShiftLeft'] || keys['ShiftRight'];
+
+        // Repel Boids if Field Active
+        if (this.fieldActive) {
+            for (let boid of boids) {
+                let d = Vector.dist(this.pos, boid.pos);
+                if (d < this.fieldRadius && d > 0) {
+                    let force = new Vector(boid.pos.x - this.pos.x, boid.pos.y - this.pos.y);
+                    let strength = (this.fieldRadius - d) / this.fieldRadius * 0.8;
+                    force.setMag(strength);
+                    boid.applyForce(force);
+                }
+            }
+        }
+
+        // Screen Wrap
+        if (this.pos.x < 0) this.pos.x = width;
+        if (this.pos.x > width) this.pos.x = 0;
+        if (this.pos.y < 0) this.pos.y = height;
+        if (this.pos.y > height) this.pos.y = 0;
+
+        if (this.cooldown > 0) this.cooldown--;
+    }
+
+    shootLaser() {
+        if (this.cooldown > 0) return;
+        this.cooldown = 6; // High rate-of-fire laser
+
+        let laserVel = Vector.fromAngle(this.angle).mult(18).add(this.vel.copy().mult(0.2));
+        projectiles.push(new Laser(this.pos.x, this.pos.y, laserVel));
+
+        // Tiny recoil force
+        this.applyForce(Vector.fromAngle(this.angle + Math.PI).mult(0.4));
+    }
+
+    draw() {
+        // Render Shield Energy Field
+        if (this.fieldActive) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 220, 255, 0.4)';
+            ctx.fillStyle = 'rgba(0, 220, 255, 0.05)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(this.pos.x, this.pos.y, this.fieldRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Render Ship
+        ctx.save();
+        ctx.translate(this.pos.x, this.pos.y);
+        ctx.rotate(this.angle);
+        ctx.strokeStyle = '#00ffcc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(15, 0);
+        ctx.lineTo(-10, -8);
+        ctx.lineTo(-5, 0);
+        ctx.lineTo(-10, 8);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+// Laser Bolt
+class Laser {
+    constructor(x, y, vel) {
+        this.pos = new Vector(x, y);
+        this.prevPos = new Vector(x, y);
+        this.vel = vel;
+        this.life = 40;
+    }
+
+    update() {
+        this.prevPos = this.pos.copy();
+        this.pos.add(this.vel);
+        this.life--;
+    }
+
+    draw() {
+        ctx.strokeStyle = '#00ffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(this.prevPos.x, this.prevPos.y);
+        ctx.lineTo(this.pos.x, this.pos.y);
+        ctx.stroke();
+    }
+}
+
+// Boid with Charge Field (Attract / Repel)
+class Boid {
+    constructor(x, y) {
+        this.pos = new Vector(x, y);
+        this.vel = new Vector((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+        this.acc = new Vector(0, 0);
+        this.radius = 9;
+        this.maxSpeed = 3.8;
+        this.maxForce = 0.12;
+        // Charge: +1 Repels others, -1 Attracts others
+        this.charge = Math.random() > 0.5 ? 1 : -1;
+        this.fieldRadius = 60;
+    }
+
+    applyForce(force) { this.acc.add(force); }
+
+    applyEnergyFields(boids) {
+        for (let other of boids) {
+            if (other === this) continue;
+            let d = Vector.dist(this.pos, other.pos);
+            if (d < this.fieldRadius && d > 0) {
+                let force = new Vector(this.pos.x - other.pos.x, this.pos.y - other.pos.y);
+                // Like charges repel, opposite charges attract
+                let interaction = this.charge * other.charge;
+                let strength = ((this.fieldRadius - d) / this.fieldRadius) * 0.15 * interaction;
+                force.setMag(strength);
+                this.applyForce(force);
+            }
+        }
+    }
+
+    flock(boids, target) {
+        let sep = this.separate(boids).mult(1.2);
+        let seek = this.seek(target.pos).mult(0.7);
+
+        this.applyForce(sep);
+        this.applyForce(seek);
+        this.applyEnergyFields(boids);
+    }
+
+    seek(targetPos) {
+        let desired = new Vector(targetPos.x - this.pos.x, targetPos.y - this.pos.y);
+        desired.setMag(this.maxSpeed);
+        let steer = new Vector(desired.x - this.vel.x, desired.y - this.vel.y);
+        steer.limit(this.maxForce);
+        return steer;
+    }
+
+    separate(boids) {
+        let perceptionRadius = 30;
+        let steer = new Vector(0, 0);
+        let count = 0;
+        for (let other of boids) {
+            let d = Vector.dist(this.pos, other.pos);
+            if ((other !== this) && (d < perceptionRadius)) {
+                let diff = new Vector(this.pos.x - other.pos.x, this.pos.y - other.pos.y);
+                diff.div(d * d);
+                steer.add(diff);
+                count++;
+            }
+        }
+        if (count > 0) steer.div(count);
+        if (steer.mag() > 0) {
+            steer.setMag(this.maxSpeed);
+            steer.sub(this.vel);
+            steer.limit(this.maxForce * 1.5);
+        }
+        return steer;
+    }
+
+    update() {
+        this.vel.add(this.acc);
+        this.vel.limit(this.maxSpeed);
+        this.pos.add(this.vel);
+        this.acc.mult(0);
+
+        // Screen Wrap
+        if (this.pos.x < 0) this.pos.x = width;
+        if (this.pos.x > width) this.pos.x = 0;
+        if (this.pos.y < 0) this.pos.y = height;
+        if (this.pos.y > height) this.pos.y = 0;
+    }
+
+    draw() {
+        // Draw Charge Energy Field Glow
+        ctx.strokeStyle = this.charge > 0 ? 'rgba(0, 255, 200, 0.15)' : 'rgba(255, 100, 0, 0.15)';
+        ctx.beginPath();
+        ctx.arc(this.pos.x, this.pos.y, this.fieldRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Draw Boid Core
+        ctx.fillStyle = this.charge > 0 ? '#00ffaa' : '#ff6600';
+        ctx.beginPath();
+        ctx.arc(this.pos.x, this.pos.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+// Explosions
+class Particle {
+    constructor(x, y, vel) {
+        this.pos = new Vector(x, y);
+        this.vel = vel;
+        this.life = 20 + Math.random() * 20;
+    }
+
+    update() {
+        this.vel.mult(0.92);
+        this.pos.add(this.vel);
+        this.life--;
+    }
+
+    draw() {
+        ctx.fillStyle = '#00ffff';
+        ctx.beginPath();
+        ctx.arc(this.pos.x, this.pos.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+// World Objects
+let player = new Ship(width / 2, height / 2);
+let boids = [];
+let projectiles = [];
+let particles = [];
+
+function createExplosion(x, y) {
+    for (let i = 0; i < 15; i++) {
+        let pVel = Vector.fromAngle(Math.random() * Math.PI * 2).mult(Math.random() * 5);
+        particles.push(new Particle(x, y, pVel));
+    }
+}
+
+function resetGame() {
+    player = new Ship(width / 2, height / 2);
+    boids = [];
+    projectiles = [];
+    particles = [];
+    for (let i = 0; i < 30; i++) {
+        boids.push(new Boid(Math.random() * width, Math.random() * height));
+    }
+}
+
+resetGame();
+
+// Main Engine Loop
+function loop() {
+    ctx.fillStyle = 'rgba(5, 5, 8, 0.35)'; // Motion Trails
+    ctx.fillRect(0, 0, width, height);
+
+    // Ship Inputs
+    if (keys['KeyW']) {
+        let thrust = Vector.fromAngle(player.angle).mult(0.3);
+        player.applyForce(thrust);
+    }
+    if (keys['KeyS']) {
+        player.vel.mult(0.92); // Active Brakes
+    }
+    if (mouse.down) {
+        player.shootLaser();
+    }
+
+    // Update Entities
+    player.update();
+    player.draw();
+
+    for (let boid of boids) {
+        boid.flock(boids, player);
+        boid.update();
+        boid.draw();
+    }
+
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        let proj = projectiles[i];
+        proj.update();
+        proj.draw();
+
+        // Laser vs Boid Collision Check
+        for (let j = boids.length - 1; j >= 0; j--) {
+            let boid = boids[j];
+            if (Vector.dist(proj.pos, boid.pos) < boid.radius + 4) {
+                createExplosion(boid.pos.x, boid.pos.y);
+                boids.splice(j, 1);
+                proj.life = 0;
+                break;
+            }
+        }
+
+        if (proj.life <= 0) projectiles.splice(i, 1);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].life <= 0) particles.splice(i, 1);
+    }
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>

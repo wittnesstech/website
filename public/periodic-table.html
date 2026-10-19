@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Periodic Table | Wittness Tech</title>
+
+  <!-- D3.js -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+  <!-- Alpine.js + Collapse -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { display: ['"Cyborg Punk"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Fonts -->
+  <style>
+    @font-face {
+      font-family: "Cyborg Punk";
+      src: url("./fonts/Cyborg Punk.woff") format("woff"),
+           url("./fonts/Cyborg Punk.ttf") format("truetype");
+    }
+  </style>
+
+  <link rel="stylesheet" href="./css/periodic-table.css" />
+</head>
+<body class="min-h-screen bg-gray-950 text-white overflow-x-hidden" x-data="periodicTable()">
+
+  <!-- Particle Canvas (behind everything) -->
+  <canvas id="particle-canvas" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+  <!-- Electron Gun Canvas (interactive layer) -->
+  <canvas id="gun-canvas" class="fixed inset-0 z-30 pointer-events-none" style="mix-blend-mode: screen;"></canvas>
+
+  <!-- Nav -->
+  <nav class="relative z-20 flex items-center h-16 px-6 mx-auto max-w-[1800px]">
+    <a href="./index.html" class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors duration-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <span class="text-sm font-medium tracking-wide uppercase">Back to Wittness</span>
+    </a>
+    <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-bold tracking-widest uppercase text-gray-400 hidden md:block">
+      Interactive Periodic Table
+    </h1>
+  </nav>
+
+  <!-- Controls Bar -->
+  <div class="relative z-20 flex flex-wrap items-center justify-center gap-3 px-6 py-4 mx-auto max-w-[1800px]">
+    <!-- Group By selector -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Group by</span>
+      <div class="flex flex-wrap gap-1" x-show="true">
+        <template x-for="mode in groupModes" :key="mode.id">
+          <button
+            @click="setGroupMode(mode.id)"
+            :class="groupMode === mode.id
+              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+              : 'bg-gray-800/60 text-gray-400 hover:bg-gray-700 hover:text-gray-200'"
+            class="px-3 py-1.5 text-xs font-medium rounded-full transition-all duration-300 border border-transparent"
+            :style="groupMode === mode.id ? 'border-color: ' + (mode.color || '#2563eb') : ''"
+            x-text="mode.label"
+          ></button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="hidden md:block w-px h-6 bg-gray-700/50"></div>
+
+    <!-- Viz Mode selector -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">View</span>
+      <div class="flex flex-wrap gap-1">
+        <template x-for="vm in vizModes" :key="vm.id">
+          <button
+            @click="setVizMode(vm.id)"
+            :class="vizMode === vm.id
+              ? 'text-white shadow-lg'
+              : 'bg-gray-800/60 text-gray-400 hover:bg-gray-700 hover:text-gray-200'"
+            class="px-3 py-1.5 text-xs font-medium rounded-full transition-all duration-300 border border-transparent flex items-center gap-1.5"
+            :style="vizMode === vm.id ? `background: ${vm.color}22; border-color: ${vm.color}; color: ${vm.color}; box-shadow: 0 0 12px ${vm.color}33` : ''"
+          >
+            <span class="text-[10px]" x-text="vm.icon"></span>
+            <span x-text="vm.label"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="hidden md:block w-px h-6 bg-gray-700/50"></div>
+
+    <!-- Search -->
+    <div class="relative">
+      <input
+        type="text"
+        x-model="searchQuery"
+        @input="filterElements()"
+        placeholder="Search elements..."
+        class="w-48 px-3 py-1.5 pl-8 text-xs bg-gray-800/60 border border-gray-700/50 rounded-full text-gray-300 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all duration-300"
+      />
+      <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </div>
+
+    <!-- Legend Toggle -->
+    <button
+      @click="showLegend = !showLegend"
+      :class="showLegend ? 'bg-gray-700 text-white' : 'bg-gray-800/60 text-gray-400 hover:text-gray-200'"
+      class="px-3 py-1.5 text-xs font-medium rounded-full transition-all duration-300"
+    >
+      Legend
+    </button>
+
+    <!-- Divider -->
+    <div class="hidden md:block w-px h-6 bg-gray-700/50"></div>
+
+    <!-- Physics controls -->
+    <div class="flex items-center gap-1.5">
+      <button
+        @click="togglePhysics()"
+        :class="physicsActive
+          ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
+          : 'bg-gray-800/60 text-gray-400 hover:bg-gray-700 hover:text-gray-200 border-transparent'"
+        class="px-3 py-1.5 text-xs font-medium rounded-full transition-all duration-300 border flex items-center gap-1.5"
+      >
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-width="2" d="M12 2v4m0 12v4m-7.07-15.07l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4m-15.07 7.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        Physics
+      </button>
+      <button
+        @click="toggleGun()"
+        :class="gunActive
+          ? 'bg-red-600/20 text-red-400 border-red-500/50 shadow-lg shadow-red-500/10'
+          : 'bg-gray-800/60 text-gray-400 hover:bg-gray-700 hover:text-gray-200 border-transparent'"
+        class="px-3 py-1.5 text-xs font-medium rounded-full transition-all duration-300 border flex items-center gap-1.5"
+        :disabled="!physicsActive"
+        :title="physicsActive ? 'Fire electrons at elements' : 'Enable physics first'"
+      >
+        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M13 3L4 14h7l-2 7 9-11h-7l2-7z"/></svg>
+        e⁻ Gun
+      </button>
+      <button
+        @click="resetPhysics()"
+        :class="physicsActive ? 'visible' : 'invisible'"
+        class="px-3 py-1.5 text-xs font-medium rounded-full bg-gray-800/60 text-gray-400 hover:bg-gray-700 hover:text-gray-200 transition-all duration-300 border border-transparent"
+      >
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Legend Panel -->
+  <div
+    x-show="showLegend"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 -translate-y-2"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100 translate-y-0"
+    x-transition:leave-end="opacity-0 -translate-y-2"
+    class="relative z-20 mx-auto max-w-[1800px] px-6 pb-4"
+  >
+    <div class="flex flex-wrap items-center justify-center gap-3 p-3 bg-gray-800/40 backdrop-blur-sm rounded-xl border border-gray-700/30">
+      <template x-for="(cat, key) in categories" :key="key">
+        <button
+          @click="highlightCategory(key)"
+          @mouseenter="hoverCategory = key"
+          @mouseleave="hoverCategory = null"
+          :class="highlightedCategory === key ? 'ring-2 ring-white scale-105' : ''"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-300 cursor-pointer"
+          :style="`background: ${cat.color}20; color: ${cat.color}; border: 1px solid ${cat.color}40`"
+        >
+          <span class="w-2 h-2 rounded-full" :style="`background: ${cat.color}`"></span>
+          <span x-text="cat.label"></span>
+        </button>
+      </template>
+    </div>
+  </div>
+
+  <!-- Main Table Container -->
+  <div class="relative z-10 mx-auto max-w-[1800px] px-4 pb-12">
+    <div id="periodic-table" class="w-full"></div>
+  </div>
+
+  <!-- Element Detail Panel (hover/click tooltip) -->
+  <div
+    x-show="selectedElement"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 scale-95"
+    x-transition:enter-end="opacity-100 scale-100"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100 scale-100"
+    x-transition:leave-end="opacity-0 scale-95"
+    class="fixed z-50 pointer-events-none"
+    :style="detailPanelStyle"
+  >
+    <div class="bg-gray-900/95 backdrop-blur-md border border-gray-700/50 rounded-2xl p-5 shadow-2xl shadow-black/50 min-w-[280px]">
+      <template x-if="selectedElement">
+        <div>
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <span class="text-[10px] font-medium text-gray-500 uppercase tracking-widest" x-text="'#' + selectedElement.number"></span>
+              <h2 class="text-2xl font-black tracking-tight text-white" x-text="selectedElement.name"></h2>
+            </div>
+            <div
+              class="flex items-center justify-center w-14 h-14 rounded-xl text-xl font-black text-gray-900"
+              :style="`background: ${selectedElement.color}`"
+            >
+              <span x-text="selectedElement.symbol"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Mass</span>
+              <p class="font-semibold text-gray-200" x-text="selectedElement.mass + ' u'"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Category</span>
+              <p class="font-semibold" :style="`color: ${selectedElement.color}`" x-text="getCategoryLabel(selectedElement.category)"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Phase</span>
+              <p class="font-semibold text-gray-200" x-text="selectedElement.phase"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Block</span>
+              <p class="font-semibold text-gray-200" x-text="selectedElement.block + '-block'"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Electronegativity</span>
+              <p class="font-semibold text-gray-200" x-text="selectedElement.electronegativity || 'N/A'"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50">
+              <span class="text-gray-500">Discovered</span>
+              <p class="font-semibold text-gray-200" x-text="selectedElement.discovered < 0 ? Math.abs(selectedElement.discovered) + ' BC' : selectedElement.discovered"></p>
+            </div>
+            <div class="p-2 rounded-lg bg-gray-800/50 col-span-2">
+              <span class="text-gray-500">Electron Configuration</span>
+              <p class="font-mono text-sm font-semibold text-gray-200" x-text="selectedElement.electron_config"></p>
+            </div>
+            <template x-if="selectedElement.density !== null">
+              <div class="p-2 rounded-lg bg-gray-800/50">
+                <span class="text-gray-500">Density</span>
+                <p class="font-semibold text-gray-200" x-text="selectedElement.density + ' g/cm³'"></p>
+              </div>
+            </template>
+            <template x-if="selectedElement.melting_point !== null">
+              <div class="p-2 rounded-lg bg-gray-800/50">
+                <span class="text-gray-500">Melting Point</span>
+                <p class="font-semibold text-gray-200" x-text="selectedElement.melting_point + ' °C'"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./js/periodic-table/overlay-renderers.js"></script>
+  <script src="./js/periodic-table/physics-engine.js"></script>
+  <script src="./js/periodic-table/electron-gun.js"></script>
+  <script src="./js/periodic-table/periodic-table.js"></script>
+  <script src="./js/periodic-table/particles.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elemental Space Battle</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #050508; color: #fff; font-family: 'system-ui', sans-serif; overflow: hidden; height: 100vh; }
+    canvas { display: block; position: absolute; top: 0; left: 0; }
+
+    /* ---- Shared ---- */
+    .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; }
+    .overlay.active { pointer-events: auto; }
+    .panel { background: rgba(10, 10, 15, 0.92); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 40px; max-width: 640px; width: 90%; backdrop-filter: blur(12px); }
+    .panel h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .panel h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 16px; }
+    .panel p { color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 20px; }
+
+    /* ---- Buttons ---- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 28px; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #fff; color: #0a0a0f; }
+    .btn-primary:hover { background: #e0e0e0; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.12); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+    .btn-danger { background: rgba(255, 80, 80, 0.15); color: #ff6b6b; border: 1px solid rgba(255, 80, 80, 0.2); }
+    .btn-danger:hover { background: rgba(255, 80, 80, 0.25); }
+    .btn-group { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+    /* ---- Category pills ---- */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 16px 0; }
+    .cat-pill { padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); transition: all 0.15s; user-select: none; text-align: center; }
+    .cat-pill:hover { transform: translateY(-1px); }
+    .cat-pill.selected { border-color: rgba(255,255,255,0.4); box-shadow: 0 0 12px rgba(255,255,255,0.08); }
+
+    /* ---- HUD ---- */
+    #hud { position: absolute; top: 16px; left: 16px; z-index: 5; pointer-events: none; font-size: 13px; }
+    #hud .stat { color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+    #hud .stat span { color: #fff; font-weight: 700; }
+    #hud .combo { color: #FFD93D; font-weight: 800; font-size: 1.1rem; opacity: 0; transition: opacity 0.15s; }
+    #hud .combo.visible { opacity: 1; }
+
+    /* ---- Results ---- */
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .result-card { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 16px; text-align: center; }
+    .result-card .value { font-size: 2rem; font-weight: 800; }
+    .result-card .label { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ---- Title glow ---- */
+    .title-glow { background: linear-gradient(135deg, #fff 0%, #C3FFFD 50%, #5BC0EB 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  </style>
+</head>
+<body x-data="game()" x-init="init()">
+
+  <!-- Back to Main Site -->
+  <a href="./index.html" style="position: fixed; top: 16px; right: 16px; z-index: 20; display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">
+    <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Wittness
+  </a>
+
+  <!-- Game Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ==================== MENU SCREEN ==================== -->
+  <div class="overlay active" x-show="state === 'menu'" x-transition.opacity>
+    <div class="panel" style="text-align: center;">
+      <h1 class="title-glow">Elemental<br>Space Battle</h1>
+      <p>A physics sandbox where elements become targets. Select your elements, unleash chaos, and destroy them all.</p>
+      <div class="btn-group" style="justify-content: center;">
+        <button class="btn btn-primary" @click="state = 'select'">Start Game</button>
+      </div>
+      <p style="font-size: 0.75rem; margin-top: 20px; margin-bottom: 0; opacity: 0.3;">
+        Click to shoot &bull; Hold to charge &bull; Elements split on destruction
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== SELECT SCREEN ==================== -->
+  <div class="overlay active" x-show="state === 'select'" x-transition.opacity>
+    <div class="panel">
+      <h2>Select Elements</h2>
+      <p style="margin-bottom: 8px;">Pick which element groups to spawn in the arena.</p>
+
+      <!-- Quick selects -->
+      <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+        <button class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" @click="selectAll()">All (118)</button>
+        <button class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" @click="selectNone()">None</button>
+        <button class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" @click="selectCategory('metals')">Metals</button>
+        <button class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" @click="selectCategory('nonmetals')">Nonmetals</button>
+      </div>
+
+      <!-- Category grid -->
+      <div class="cat-grid">
+        <template x-for="(cat, key) in categories" :key="key">
+          <div class="cat-pill"
+               :class="{ selected: selectedCategories.includes(key) }"
+               :style="`background: ${cat.color}22; color: ${cat.color};`"
+               @click="toggleCategory(key)"
+               x-text="cat.label">
+          </div>
+        </template>
+      </div>
+
+      <p style="font-size: 0.8rem; margin-bottom: 0;">
+        <span x-text="getSelectedCount()"></span> elements selected
+      </p>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" @click="startGame()" :disabled="getSelectedCount() === 0">Launch Battle</button>
+        <button class="btn btn-secondary" @click="state = 'menu'">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HUD ==================== -->
+  <div id="hud" x-show="state === 'play'" x-transition>
+    <div class="stat">Targets: <span x-text="alive"></span></div>
+    <div class="stat">Shots: <span x-text="shots"></span></div>
+    <div class="stat">Hits: <span x-text="hits"></span></div>
+    <div class="stat">Accuracy: <span x-text="shots > 0 ? Math.round(hits / shots * 100) + '%' : '—'"></span></div>
+    <div class="stat">Score: <span x-text="score"></span></div>
+    <div class="combo" :class="{ visible: combo > 1 }" x-text="combo > 1 ? combo + 'x COMBO' : ''"></div>
+  </div>
+
+  <!-- ==================== PAUSE / QUIT ==================== -->
+  <div x-show="state === 'play'" style="position: absolute; top: 16px; right: 16px; z-index: 5;">
+    <button class="btn btn-danger" style="padding: 8px 16px; font-size: 0.8rem;" @click="endGame()">Quit</button>
+  </div>
+
+  <!-- ==================== RESULTS SCREEN ==================== -->
+  <div class="overlay active" x-show="state === 'results'" x-transition.opacity>
+    <div class="panel" style="text-align: center;">
+      <h2 style="margin-bottom: 4px;">Battle Complete</h2>
+      <p style="margin-bottom: 12px;" x-text="getResultMessage()"></p>
+
+      <div class="results-grid">
+        <div class="result-card">
+          <div class="value" x-text="score"></div>
+          <div class="label">Score</div>
+        </div>
+        <div class="result-card">
+          <div class="value" x-text="shots > 0 ? Math.round(hits / shots * 100) + '%' : '—'"></div>
+          <div class="label">Accuracy</div>
+        </div>
+        <div class="result-card">
+          <div class="value" x-text="maxCombo + 'x'"></div>
+          <div class="label">Max Combo</div>
+        </div>
+        <div class="result-card">
+          <div class="value" x-text="chainReactions"></div>
+          <div class="label">Chain Reactions</div>
+        </div>
+      </div>
+
+      <div class="btn-group" style="justify-content: center;">
+        <button class="btn btn-primary" @click="state = 'select'">Play Again</button>
+        <button class="btn btn-secondary" @click="state = 'menu'">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Engine -->
+  <script src="./js/periodic-table/game-engine.js"></script>
+</body>
+</html>
