@@ -1,0 +1,6 @@
+# Wittness Tech — https://wittness.tech
+User-agent: *
+Allow: /
+Disallow: /thank-you.html
+
+Sitemap: https://wittness.tech/sitemap.xml

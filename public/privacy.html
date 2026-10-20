@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — Wittness Tech</title>
+    <meta
+      name="description"
+      content="How Wittness Tech collects, uses and protects the information you share with us through wittness.tech, including contact form enquiries."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="canonical" href="https://wittness.tech/privacy.html" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="./favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wittness Tech" />
+    <meta property="og:title" content="Privacy Policy — Wittness Tech" />
+    <meta
+      property="og:description"
+      content="How Wittness Tech collects, uses and protects the information you share with us through wittness.tech."
+    />
+    <meta property="og:url" content="https://wittness.tech/privacy.html" />
+    <meta property="og:image" content="https://wittness.tech/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      html.dark {
+        color-scheme: dark;
+      }
+      ::selection {
+        background: #a3e635;
+        color: #000;
+      }
+      .dark .text-gray-700 {
+        color: #d4d4d8;
+      }
+      .dark .text-gray-500 {
+        color: #a1a1aa;
+      }
+      .dark .text-gray-400 {
+        color: #8b8b93;
+      }
+      .dark .border-gray-200 {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+    </style>
+  </head>
+
+  <body
+    class="min-h-screen bg-white text-gray-900 antialiased transition-colors duration-300 dark:bg-[#0b0b0d] dark:text-gray-100"
+    x-data="{
+      dark: document.documentElement.classList.contains('dark'),
+      toggleTheme() {
+        this.dark = !this.dark;
+        document.documentElement.classList.toggle('dark', this.dark);
+        try { localStorage.setItem('theme', this.dark ? 'dark' : 'light'); } catch (e) {}
+      }
+    }"
+  >
+    <!-- Header -->
+    <header class="border-b border-black/5 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-black/60">
+      <div class="flex items-center justify-between h-20 max-w-4xl px-6 mx-auto">
+        <a href="./index.html" class="flex items-center gap-3" aria-label="Wittness Tech — home">
+          <img
+            src="./img/logo/wittness-light.png"
+            alt="Wittness Tech"
+            class="w-auto h-10 dark:hidden"
+          />
+          <img
+            src="./img/logo/wittness-dark.png"
+            alt="Wittness Tech"
+            class="hidden w-auto h-10 dark:block"
+          />
+        </a>
+        <nav class="flex items-center gap-2" aria-label="Legal">
+          <a
+            href="./privacy.html"
+            aria-current="page"
+            class="px-3 py-2 text-sm font-semibold text-blue-600 rounded-full dark:text-blue-400"
+            >Privacy</a
+          >
+          <a
+            href="./terms.html"
+            class="px-3 py-2 text-sm font-medium text-gray-600 rounded-full hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+            >Terms</a
+          >
+          <button
+            type="button"
+            @click="toggleTheme()"
+            class="flex items-center justify-center w-10 h-10 ml-1 text-gray-600 transition-colors border rounded-full dark:text-gray-300 border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10"
+            :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+            title="Toggle theme"
+          >
+            <svg x-show="dark" x-cloak xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg x-show="!dark" x-cloak xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-4xl px-6 py-16 mx-auto sm:py-20">
+      <p class="text-sm font-bold tracking-widest uppercase text-blue-600 dark:text-blue-400">Legal</p>
+      <h1 class="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Privacy Policy</h1>
+      <p class="mt-4 text-sm text-gray-500">Last updated: 20 October 2026</p>
+
+      <div class="p-6 mt-10 space-y-6 text-base leading-relaxed text-gray-700 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417] dark:text-gray-300">
+        <p>
+          Wittness Tech builds bespoke software for small and medium-sized businesses. This policy explains what we
+          collect when you visit <a href="./index.html" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">wittness.tech</a>
+          or contact us, and what we do with it. In short: we only collect what we need to answer you, we do not sell
+          your data, and we do not run advertising trackers.
+        </p>
+      </div>
+
+      <div class="mt-10 space-y-10">
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">1. Who we are</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            Wittness Tech is a bespoke software consultancy. For any question about this policy or your data, email
+            <a href="mailto:hello@wittness.tech" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">hello@wittness.tech</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">2. What we collect</h2>
+          <ul class="mt-3 space-y-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">Information you give us</strong> — anything you type into
+              the contact form: your name, email address, your role and your message.
+            </li>
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">Server logs</strong> — like most websites, our host
+              records standard technical details (IP address, browser, pages requested, timestamps) for security and
+              debugging.
+            </li>
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">Your theme preference</strong> — whether you chose dark
+              or light mode is stored in your own browser's local storage. It never reaches our servers and is not
+              linked to you.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">3. How we use it</h2>
+          <ul class="mt-3 space-y-2 leading-relaxed text-gray-600 dark:text-gray-400">
+            <li>To reply to your enquiry and, if relevant, prepare a proposal or quote.</li>
+            <li>To keep a business record of our conversations.</li>
+            <li>To operate, secure and improve the website.</li>
+          </ul>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            We do not sell, rent or trade personal information, and we do not use your enquiry details for
+            advertising.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">4. Who processes it</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            We are a small team, so we rely on a few trusted suppliers to run this site:
+          </p>
+          <ul class="mt-3 space-y-2 leading-relaxed text-gray-600 dark:text-gray-400">
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">Netlify</strong> — hosts the website and stores contact
+              form submissions.
+            </li>
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">jsDelivr &amp; Tailwind CSS CDN</strong> — deliver
+              JavaScript and CSS assets.
+            </li>
+            <li>
+              <strong class="text-gray-900 dark:text-gray-100">GitHub</strong> — serves the team avatar images and hosts
+              this site's source code.
+            </li>
+          </ul>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            Each of these providers may process your IP address as a technical necessity of delivering the page.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">5. Cookies</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            This site does not set advertising or analytics cookies. The only thing we write to your browser is the
+            dark/light theme preference described above.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">6. How long we keep it</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            Enquiries are kept for as long as needed to help you and to maintain our business records, then deleted.
+            Server logs are rotated by our host. You can ask us to delete your enquiry at any time.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">7. Your rights</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            Depending on where you live, you may have the right to ask for a copy of the data we hold about you, to
+            correct it, or to have it erased. Write to
+            <a href="mailto:hello@wittness.tech" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">hello@wittness.tech</a>
+            and we will respond.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">8. Children</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            Our website and products are aimed at businesses and schools, not at children under 13, and we do not
+            knowingly collect their information.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-bold sm:text-2xl">9. Changes to this policy</h2>
+          <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">
+            If we change how we handle information, we will update this page and revise the date above.
+          </p>
+        </section>
+      </div>
+
+      <div class="flex flex-col gap-3 mt-12 sm:flex-row">
+        <a
+          href="./index.html#contact"
+          class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700"
+        >
+          Contact us
+        </a>
+        <a
+          href="./terms.html"
+          class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold border border-gray-300 rounded-full hover:bg-gray-100 dark:border-white/15 dark:hover:bg-white/5"
+        >
+          Read our Terms →
+        </a>
+      </div>
+    </main>
+
+    <footer class="border-t border-gray-200 dark:border-white/10">
+      <div class="flex flex-col gap-4 px-6 py-8 mx-auto text-sm text-gray-500 max-w-4xl sm:flex-row sm:items-center">
+        <p>&copy; 2021–2026 Wittness Tech</p>
+        <nav class="flex gap-5 sm:ml-auto" aria-label="Footer">
+          <a href="./index.html" class="hover:text-gray-900 dark:hover:text-white">Home</a>
+          <a href="./privacy.html" class="hover:text-gray-900 dark:hover:text-white">Privacy</a>
+          <a href="./terms.html" class="hover:text-gray-900 dark:hover:text-white">Terms</a>
+          <a href="mailto:hello@wittness.tech" class="hover:text-gray-900 dark:hover:text-white">hello@wittness.tech</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
