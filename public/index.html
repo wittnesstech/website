@@ -192,14 +192,22 @@
     class="items-center flex flex-col bg-white text-gray-900 antialiased transition-colors duration-300 dark:bg-[#0b0b0d] dark:text-gray-100"
     x-data="{
       show_backToTop: false,
+      show_cta: false,
       dark: document.documentElement.classList.contains('dark'),
       toggleTheme() {
         this.dark = !this.dark;
         document.documentElement.classList.toggle('dark', this.dark);
         try { localStorage.setItem('theme', this.dark ? 'dark' : 'light'); } catch (e) {}
+      },
+      updateChrome() {
+        this.show_backToTop = window.pageYOffset > 30;
+        var contact = document.getElementById('contact');
+        var inView = contact ? contact.getBoundingClientRect().top < window.innerHeight * 0.85 : false;
+        this.show_cta = window.pageYOffset > window.innerHeight * 0.6 && !inView;
       }
     }"
-    @scroll.window="show_backToTop = window.pageYOffset > 30"
+    x-init="updateChrome()"
+    @scroll.window="updateChrome()"
   >
     <a
       href="#main-content"
@@ -410,18 +418,15 @@
             <span class="text-green-600 dark:text-green-400">Experiments</span>
           </h2>
           <p class="mt-4 text-lg text-gray-500">
-            Production platforms and interactive prototypes built by Wittness. Jump straight in — the demos are open to
-            everyone.
+            Production platforms and interactive prototypes built by Wittness. Every product has a page of its own —
+            and the demos stay open to everyone.
           </p>
         </div>
 
         <!-- Full product cards -->
         <div class="grid grid-cols-1 gap-8 mt-14 lg:grid-cols-3">
           <!-- WT-HRM -->
-          <a
-            href="https://hrm.wittness.tech/"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             class="group flex flex-col overflow-hidden bg-white border border-gray-200 shadow-sm rounded-2xl transition-all duration-300 hover:shadow-xl hover:-translate-y-1 dark:border-white/10 dark:bg-[#141417]"
           >
             <div class="relative flex items-center justify-center h-40 bg-gradient-to-br from-blue-600 to-blue-800">
@@ -473,19 +478,26 @@
                   Inventory across multiple stores
                 </li>
               </ul>
-              <span
+              <a
+                href="./hrm.html"
                 class="inline-flex items-center justify-center w-full px-6 py-3 mt-7 font-bold text-white transition-colors duration-300 bg-blue-600 rounded-lg group-hover:bg-blue-700"
               >
-                Open HRM →
-              </span>
+                Explore HRM →
+              </a>
+              <a
+                href="https://hrm.wittness.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1 mt-3 text-sm font-semibold text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              >
+                or open the live platform <span aria-hidden="true">↗</span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
             </div>
-          </a>
+          </div>
 
           <!-- WT-SIS -->
-          <a
-            href="https://sis.wittness.tech/"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             class="group flex flex-col overflow-hidden bg-white border border-gray-200 shadow-sm rounded-2xl transition-all duration-300 hover:shadow-xl hover:-translate-y-1 dark:border-white/10 dark:bg-[#141417]"
           >
             <div class="relative flex items-center justify-center h-40 bg-gradient-to-br from-green-600 to-green-800">
@@ -537,19 +549,26 @@
                   Grades &amp; reporting
                 </li>
               </ul>
-              <span
+              <a
+                href="./sis.html"
                 class="inline-flex items-center justify-center w-full px-6 py-3 mt-7 font-bold text-white transition-colors duration-300 bg-green-600 rounded-lg group-hover:bg-green-700"
               >
-                Open SIS →
-              </span>
+                Explore SIS →
+              </a>
+              <a
+                href="https://sis.wittness.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1 mt-3 text-sm font-semibold text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              >
+                or sign in to the live platform <span aria-hidden="true">↗</span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
             </div>
-          </a>
+          </div>
 
           <!-- WT-POS -->
-          <a
-            href="https://pos.wittness.tech/"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             class="group flex flex-col overflow-hidden bg-white border border-gray-200 shadow-sm rounded-2xl transition-all duration-300 hover:shadow-xl hover:-translate-y-1 dark:border-white/10 dark:bg-[#141417]"
           >
             <div class="relative flex items-center justify-center h-40 bg-gradient-to-br from-red-600 to-red-800">
@@ -601,13 +620,23 @@
                   Live demo — read-only sample data
                 </li>
               </ul>
-              <span
+              <a
+                href="./pos.html"
                 class="inline-flex items-center justify-center w-full px-6 py-3 mt-7 font-bold text-white transition-colors duration-300 bg-red-600 rounded-lg group-hover:bg-red-700"
               >
-                Online Demo →
-              </span>
+                Explore POS →
+              </a>
+              <a
+                href="https://pos.wittness.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1 mt-3 text-sm font-semibold text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              >
+                or open the live demo <span aria-hidden="true">↗</span>
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
             </div>
-          </a>
+          </div>
         </div>
 
         <!-- Interactive experiments -->
@@ -1113,10 +1142,13 @@
                 class="inline-block text-xs font-semibold absolute top-0 -mt-3.5 rounded-full px-4 py-2 uppercase text-red-800 bg-white border-2 border-red-700"
                 >Real Time</span
               >
-              <h2 class="mb-5 text-3xl md:text-5xl font-bold">Fleet Management</h2>
+              <h3 class="mb-5 text-3xl md:text-5xl font-bold">Fleet Management</h3>
               <p class="mb-2 text-lg font-normal text-blue-100 opacity-100">
                 Logistics operations are time critical and need a lookout to identify possible points of failure. We
-                provide continuous monitoring of all elements involved in tranport and delivery cycles.
+                provide continuous monitoring of all elements involved in transport and delivery cycles.
+              </p>
+              <p class="mt-4 pl-3 text-sm font-semibold text-white/90 border-l-2 border-white/60">
+                What it gives you: issues surface during the transport and delivery cycle, not after it.
               </p>
               <a href="#contact" class="block w-full mt-4 text-lg text-center self-center">
                 <div
@@ -1138,10 +1170,14 @@
                 class="inline-block text-xs font-semibold absolute top-0 -mt-3.5 rounded-full px-4 py-2 uppercase text-blue-800 bg-white border-2 border-blue-600"
                 >POS & Restaurant Management</span
               >
-              <h2 class="mb-5 text-3xl md:text-5xl font-bold">WT-POS</h2>
+              <h3 class="mb-5 text-3xl md:text-5xl font-bold">WT-POS</h3>
               <p class="mb-2 text-lg font-normal text-blue-100 opacity-100 text-justify">
-                Flexibility to run your restaurant business with minimum fuss. Staff management,
-                reporting and administration are built-in.  Orders, Products and Kitchen management functions are intuitive and easy to use.
+                Flexibility to run your restaurant business with minimum fuss. Staff management, reporting and
+                administration are built-in. Orders, Products and Kitchen management functions are intuitive and easy
+                to use.
+              </p>
+              <p class="mt-4 pl-3 text-sm font-semibold text-white/90 border-l-2 border-white/60">
+                What it gives you: front counter, kitchen and reporting working from one set of numbers.
               </p>
               <a href="https://pos.wittness.tech/" class="text-lg text-center self-center" target="_blank" rel="noopener noreferrer">
               <div class="flex flex-row gap-2 px-2 py-2 rounded-lg border-2 border-white w-full text-white font-bold bg-blue-500 justify-center hover:shadow-md transition-all duration-500 hover:shadow-white hover:border-yellow-500 hover:text-yellow-500 hover:bg-blue-900">
@@ -1163,10 +1199,13 @@
                 class="inline-block text-xs font-semibold absolute sm:mb-5 xl:mb-0 sm:relative xl:absolute top-0 -mt-3.5 rounded-full px-4 py-2 uppercase text-green-900 bg-white border-2 border-green-700"
                 >Education</span
               >
-              <h2 class="mb-5 text-3xl md:text-5xl font-bold">Open School Initiative</h2>
+              <h3 class="mb-5 text-3xl md:text-5xl font-bold">Open School Initiative</h3>
               <p class="mb-2 text-lg font-normal opacity-100 text-yellow-50">
                 Open school architecture with distributed learning resources. Made for both teachers and students. Share
                 your knowledge base and help achieve better education standards.
+              </p>
+              <p class="mt-4 pl-3 text-sm font-semibold text-white/90 border-l-2 border-white/60">
+                What it gives you: one shared knowledge base for teachers and students.
               </p>
               <a
                 href="#products"
@@ -1292,6 +1331,268 @@
               </a>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="w-full py-16 bg-gray-50 sm:py-24 dark:bg-[#101012]">
+      <div class="px-4 mx-auto max-w-7xl md:px-8">
+        <div class="max-w-3xl mx-auto text-center">
+          <span class="text-sm font-bold tracking-widest uppercase text-blue-600 dark:text-blue-400">FAQ</span>
+          <h2 class="mt-2 text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl dark:text-gray-100">
+            Questions, <span class="text-blue-600 dark:text-blue-400">answered</span>
+          </h2>
+          <p class="mt-4 text-lg text-gray-500">
+            The things growing businesses ask us first — answered straight, before you fill in the form.
+          </p>
+        </div>
+
+        <div
+          class="max-w-3xl mx-auto mt-10 border-y border-gray-200 divide-y divide-gray-200 dark:border-white/10 dark:divide-white/10"
+        >
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">How does a project start?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                With a conversation. We work through your business overview — the problem to solve and the end goal —
+                then, if we're a fit, you get a written proposal: technical specification, support plan and cost.
+                Nothing gets built before you've seen it and agreed to it.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">How long will it take?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                We won't guess before we've scoped it. Timings come out of the Solution Engineering phase alongside
+                the technical specification, so you know what you're committing to before development begins.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">How do you price a project?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                Per project, after scoping — there's no off-the-shelf subscription to sign up for. Budget-defined
+                stacks is one of our hallmark values: we choose technology that fits your budget, not the other way
+                around.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">Who owns the software you build?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                You commission bespoke software for your business. Ownership, source access, hosting and support
+                terms are written into the contract, and we walk you through that before anything is signed.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">Can you work with the systems we already run?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                It's one of our hallmark values — integration of modern and legacy systems. Replacing everything at
+                once isn't required; we connect new software to the databases and tools you already depend on.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">What happens after launch?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                Deployment, onboarding, support ticketing, maintenance and QA. That's the Operational Analysis
+                phase of our process, so you're not handed a zip file and left to it.
+              </p>
+            </div>
+          </div>
+
+          <div x-data="{ open: false }">
+            <h3>
+              <button
+                type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                class="flex items-center justify-between w-full gap-4 py-5 text-left group"
+              >
+                <span class="text-base font-semibold sm:text-lg">Are the live demos real?</span>
+                <span
+                  class="flex items-center justify-center flex-shrink-0 w-8 h-8 text-gray-500 border border-gray-300 rounded-full transition-colors group-hover:border-blue-500 group-hover:text-blue-600 dark:border-white/15"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="{ 'rotate-45': open }"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open" x-collapse x-cloak>
+              <p class="pb-5 pr-12 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                They're real systems running on sample data. Public demos such as the POS are read-only, so click
+                anything — production data lives in separate environments. Our
+                <a href="./terms.html" class="font-semibold text-blue-600 underline dark:text-blue-400">terms</a>
+                go into more detail.
+              </p>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -1485,6 +1786,9 @@
           <a href="https://github.com/wittnesstech/website" class="text-gray-400 hover:text-gray-500">
             <span>**\ Code /**</span>
           </a>
+          <a href="./hrm.html" class="text-sm font-medium text-gray-400 hover:text-gray-500">HRM</a>
+          <a href="./sis.html" class="text-sm font-medium text-gray-400 hover:text-gray-500">SIS</a>
+          <a href="./pos.html" class="text-sm font-medium text-gray-400 hover:text-gray-500">POS</a>
           <a href="./privacy.html" class="text-sm font-medium text-gray-400 hover:text-gray-500">Privacy</a>
           <a href="./terms.html" class="text-sm font-medium text-gray-400 hover:text-gray-500">Terms</a>
         </span>
@@ -1580,6 +1884,22 @@
       </svg>
       <span class="sr-only">Toggle dark mode</span>
     </button>
+
+    <!-- Sticky booking CTA: appears past the hero, hides once contact is in view -->
+    <a
+      href="#contact"
+      :class="
+        show_cta
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 translate-y-6 pointer-events-none'
+      "
+      :aria-hidden="!show_cta"
+      :tabindex="show_cta ? 0 : -1"
+      class="fixed z-40 bottom-28 left-1/2 sm:bottom-10 -translate-x-1/2 inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-gray-950 bg-lime-500 rounded-full shadow-lg shadow-lime-500/30 transition-all duration-300 hover:bg-lime-400"
+    >
+      Talk to us about your project
+      <span aria-hidden="true">→</span>
+    </a>
 
     <button
       :class="show_backToTop ? 'block' : 'hidden'"

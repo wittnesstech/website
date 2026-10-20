@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WT-SIS — Student information for schools | Wittness Tech</title>
+    <meta
+      name="description"
+      content="WT-SIS is Wittness Tech's hosted student information system for schools and campuses: student and enrolment records, attendance, scheduling, grades and reporting — part of the Open School Initiative."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="canonical" href="https://wittness.tech/sis.html" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="./favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wittness Tech" />
+    <meta property="og:title" content="WT-SIS — Student information for schools" />
+    <meta
+      property="og:description"
+      content="A hosted student information system: records, enrolment, attendance, scheduling and reporting in one place."
+    />
+    <meta property="og:url" content="https://wittness.tech/sis.html" />
+    <meta property="og:image" content="https://wittness.tech/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      html.dark {
+        color-scheme: dark;
+      }
+      ::selection {
+        background: #a3e635;
+        color: #000;
+      }
+      .dark .text-gray-700 {
+        color: #d4d4d8;
+      }
+      .dark .text-gray-500 {
+        color: #a1a1aa;
+      }
+      .dark .text-gray-400 {
+        color: #8b8b93;
+      }
+      .dark .border-gray-200 {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+    </style>
+  </head>
+
+  <body
+    class="min-h-screen bg-white text-gray-900 antialiased transition-colors duration-300 dark:bg-[#0b0b0d] dark:text-gray-100"
+    x-data="{
+      dark: document.documentElement.classList.contains('dark'),
+      toggleTheme() {
+        this.dark = !this.dark;
+        document.documentElement.classList.toggle('dark', this.dark);
+        try { localStorage.setItem('theme', this.dark ? 'dark' : 'light'); } catch (e) {}
+      }
+    }"
+  >
+    <header class="border-b border-black/5 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-black/60">
+      <div class="flex items-center justify-between h-20 max-w-5xl px-6 mx-auto">
+        <a href="./index.html" class="flex items-center gap-3" aria-label="Wittness Tech — home">
+          <img src="./img/logo/wittness-light.png" alt="Wittness Tech" class="w-auto h-10 dark:hidden" />
+          <img src="./img/logo/wittness-dark.png" alt="Wittness Tech" class="hidden w-auto h-10 dark:block" />
+        </a>
+        <nav class="flex items-center gap-2" aria-label="Product">
+          <a
+            href="./index.html#products"
+            aria-current="page"
+            class="px-3 py-2 text-sm font-semibold text-green-600 rounded-full dark:text-green-400"
+            >Products</a
+          >
+          <a
+            href="./index.html#contact"
+            class="hidden px-3 py-2 text-sm font-medium text-gray-600 rounded-full hover:text-gray-900 sm:block dark:text-gray-300 dark:hover:text-white"
+            >Contact</a
+          >
+          <button
+            type="button"
+            @click="toggleTheme()"
+            class="flex items-center justify-center w-10 h-10 ml-1 text-gray-600 transition-colors border rounded-full dark:text-gray-300 border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/10"
+            :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+            title="Toggle theme"
+          >
+            <svg x-show="dark" x-cloak xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg x-show="!dark" x-cloak xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Product hero -->
+      <section class="border-b border-gray-200 dark:border-white/10">
+        <div class="max-w-5xl px-6 pt-12 pb-16 mx-auto sm:pt-16 sm:pb-20">
+          <a
+            href="./index.html#products"
+            class="inline-flex items-center gap-1 text-sm font-semibold text-green-600 hover:underline dark:text-green-400"
+          >
+            <span aria-hidden="true">←</span> All products
+          </a>
+          <div class="flex flex-wrap items-center gap-3 mt-6">
+            <span
+              class="inline-flex items-center px-3 py-1 text-xs font-semibold tracking-wide uppercase text-green-800 bg-white border-2 border-green-600 rounded-full dark:bg-transparent dark:text-green-400"
+              >Education</span
+            >
+            <span class="inline-flex items-center gap-2 text-xs font-medium text-gray-500">
+              <span class="w-2 h-2 bg-green-500 rounded-full" aria-hidden="true"></span>
+              Live at sis.wittness.tech
+            </span>
+          </div>
+          <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
+            WT-SIS
+            <span class="block mt-2 text-2xl font-bold text-gray-500 sm:text-3xl">Student information, organised for your school</span>
+          </h1>
+          <p class="max-w-3xl mt-6 text-lg leading-relaxed text-gray-600 dark:text-gray-400">
+            A hosted student information system for schools and campuses — records, enrolment, attendance, scheduling
+            and reporting in one place. Part of our Open School Initiative: giving teachers and students one shared,
+            distributed library of learning resources.
+          </p>
+
+          <div class="flex flex-col gap-3 mt-9 sm:flex-row">
+            <a
+              href="https://sis.wittness.tech/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 text-base font-semibold text-white bg-green-600 rounded-full hover:bg-green-700"
+            >
+              Sign in to SIS <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="./index.html#contact"
+              class="inline-flex items-center justify-center px-6 py-3 text-base font-semibold border border-gray-300 rounded-full hover:bg-gray-100 dark:border-white/15 dark:hover:bg-white/5"
+            >
+              Talk to us about your school
+            </a>
+          </div>
+
+          <p class="mt-5 text-sm text-gray-500">
+            Access is issued by your school's administration — there is no public self-sign-up.
+          </p>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="max-w-5xl px-6 py-16 mx-auto sm:py-20">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">What it handles</h2>
+        <p class="max-w-2xl mt-4 text-lg text-gray-500">
+          The day-to-day paperwork of a school, kept in one system that your staff and teachers can actually share.
+        </p>
+
+        <div class="grid grid-cols-1 gap-6 mt-10 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Student &amp; enrolment records</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              One record per student covering enrolment, contact details and the history of their time at your
+              school.
+            </p>
+          </article>
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Attendance &amp; scheduling</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              Daily attendance, class periods and timetables kept together, so absences show up where teachers and
+              administrators both look.
+            </p>
+          </article>
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Grades &amp; reporting</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              Marks, report cards and the transcripts families ask for at the end of every term.
+            </p>
+          </article>
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Learning resources</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              Through the Open School Initiative, teachers and students work from one distributed library of resources
+              instead of scattered copies.
+            </p>
+          </article>
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Built on RosarioSIS</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              Our SIS is a hosted instance of RosarioSIS, an established open-source student information system. You
+              get a maintained deployment, not an install to babysit.
+            </p>
+          </article>
+          <article class="p-6 border border-gray-200 rounded-2xl bg-gray-50 dark:border-white/10 dark:bg-[#141417]">
+            <h3 class="text-lg font-bold">Access under your control</h3>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+              Accounts are created and withdrawn by your administration, so who can see what stays in your hands.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Before you start -->
+      <section class="border-y border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-[#101012]">
+        <div class="max-w-5xl px-6 py-16 mx-auto">
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Before you sign in</h2>
+          <div class="grid grid-cols-1 gap-8 mt-10 sm:grid-cols-3">
+            <div>
+              <h3 class="text-base font-bold">Ask your administrator</h3>
+              <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                Teachers, staff and parents log in with credentials issued by the school. If you don't have one yet,
+                that's the first step.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-base font-bold">It is a restricted system</h3>
+              <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                Use requires permission from your network administrator, and access is monitored. Please don't share
+                credentials between colleagues.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-base font-bold">New to us?</h3>
+              <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                We set up and host the instance for your school, migrate your existing records and train your staff.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Related -->
+      <section class="max-w-5xl px-6 py-16 mx-auto">
+        <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Other Wittness platforms</h2>
+        <div class="grid grid-cols-1 gap-4 mt-6 sm:grid-cols-2">
+          <a
+            href="./hrm.html"
+            class="group flex items-center justify-between p-5 border border-gray-200 rounded-2xl hover:border-blue-500 hover:shadow-sm dark:border-white/10"
+          >
+            <span>
+              <span class="block text-sm font-bold">WT-HRM</span>
+              <span class="block mt-1 text-sm text-gray-500">Enterprise ERP for growing teams</span>
+            </span>
+            <span class="text-blue-600 dark:text-blue-400" aria-hidden="true">→</span>
+          </a>
+          <a
+            href="./pos.html"
+            class="group flex items-center justify-between p-5 border border-gray-200 rounded-2xl hover:border-red-500 hover:shadow-sm dark:border-white/10"
+          >
+            <span>
+              <span class="block text-sm font-bold">WT-POS</span>
+              <span class="block mt-1 text-sm text-gray-500">Point of sale &amp; restaurant management</span>
+            </span>
+            <span class="text-red-600 dark:text-red-400" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-3 mt-12 sm:flex-row">
+          <a
+            href="./index.html#contact"
+            class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-950 bg-lime-500 rounded-full hover:bg-lime-400"
+          >
+            Start a project with us
+          </a>
+          <a
+            href="./index.html"
+            class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold border border-gray-300 rounded-full hover:bg-gray-100 dark:border-white/15 dark:hover:bg-white/5"
+          >
+            Back to home
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-gray-200 dark:border-white/10">
+      <div class="flex flex-col gap-4 px-6 py-8 mx-auto text-sm text-gray-500 max-w-5xl sm:flex-row sm:items-center">
+        <p>&copy; 2021–2026 Wittness Tech</p>
+        <nav class="flex flex-wrap gap-5 sm:ml-auto" aria-label="Footer">
+          <a href="./index.html" class="hover:text-gray-900 dark:hover:text-white">Home</a>
+          <a href="./hrm.html" class="hover:text-gray-900 dark:hover:text-white">HRM</a>
+          <a href="./sis.html" class="text-green-600 dark:text-green-400" aria-current="page">SIS</a>
+          <a href="./pos.html" class="hover:text-gray-900 dark:hover:text-white">POS</a>
+          <a href="./privacy.html" class="hover:text-gray-900 dark:hover:text-white">Privacy</a>
+          <a href="./terms.html" class="hover:text-gray-900 dark:hover:text-white">Terms</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
