@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Project styles.
+   Previously inlined as <style type="text/tailwindcss"> in index.html.
+   Font URLs are relative to this file's output location: public/css/.
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Cyborg Punk";
+  src: local("Cyborg Punk"), local("CyborgPunk"), url("../fonts/Cyborg Punk.woff2") format("woff2"),
+    url("../fonts/Cyborg Punk.woff") format("woff");
+
+  font-display: swap;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.glow {
+  text-transform: uppercase;
+  animation: glow 5s ease-in-out infinite alternate;
+  text-align: center;
+  -webkit-text-stroke-width: 1px;
+  -webkit-text-stroke-color: black;
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 5px greenyellow;
+  }
+  to {
+    text-shadow: 0 0 30px lime;
+  }
+}
+
+@layer utilities {
+  .content-auto {
+    content-visibility: auto;
+  }
+}

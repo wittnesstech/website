@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — Wittness Tech</title>
+    <meta name="description" content="That page doesn't exist. Head back to Wittness Tech to explore our bespoke software services and live platforms." />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="canonical" href="https://wittness.tech/404.html" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="./favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Tailwind: prebuilt from tools/tailwind (no CDN, no runtime compile) -->
+    <link rel="stylesheet" href="./css/tailwind.css" />
+    <style>
+      html.dark {
+        color-scheme: dark;
+      }
+      ::selection {
+        background: #a3e635;
+        color: #000;
+      }
+    </style>
+  </head>
+
+  <body class="relative min-h-screen overflow-hidden text-gray-100 bg-gradient-to-br from-gray-900 via-black to-gray-800 antialiased">
+    <!-- Ambient grid -->
+    <div
+      class="pointer-events-none absolute inset-0 opacity-[0.06]"
+      style="
+        background-image: linear-gradient(to right, #fff 1px, transparent 1px),
+          linear-gradient(to bottom, #fff 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(circle at 50% 40%, black, transparent 75%);
+        -webkit-mask-image: radial-gradient(circle at 50% 40%, black, transparent 75%);
+      "
+      aria-hidden="true"
+    ></div>
+
+    <main class="relative flex flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
+      <a href="./index.html" class="flex items-center justify-center mb-12" aria-label="Wittness Tech — home">
+        <img width="999" height="698" decoding="async" src="./img/logo/wittness-dark-header.webp" alt="Wittness Tech" class="w-auto h-12" />
+      </a>
+
+      <p class="text-sm font-semibold tracking-[0.3em] text-lime-500 uppercase">Error 404</p>
+
+      <h1 class="mt-4 text-5xl font-extrabold tracking-tight sm:text-7xl">
+        This page took
+        <span class="block text-lime-500">a wrong turn.</span>
+      </h1>
+
+      <p class="max-w-xl mt-6 text-lg leading-relaxed text-gray-300">
+        The link may be outdated, or the page may have moved. Everything else is still where you left it.
+      </p>
+
+      <div class="flex flex-col w-full max-w-md gap-3 mt-10 sm:flex-row">
+        <a
+          href="./index.html"
+          class="flex-1 inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-950 bg-lime-500 rounded-full hover:bg-lime-400"
+        >
+          Back to home
+        </a>
+        <a
+          href="./index.html#contact"
+          class="flex-1 inline-flex items-center justify-center px-6 py-3 text-base font-semibold border border-white/20 rounded-full hover:bg-white/10"
+        >
+          Contact us
+        </a>
+      </div>
+
+      <nav class="mt-10 text-sm text-gray-400" aria-label="Popular pages">
+        <span class="sr-only">Popular pages:</span>
+        <a href="./index.html#products" class="underline decoration-lime-500 underline-offset-4 hover:text-white">Products</a>
+        <span class="mx-2 text-gray-600" aria-hidden="true">·</span>
+        <a href="./index.html#caseStudies" class="underline decoration-lime-500 underline-offset-4 hover:text-white">Case studies</a>
+        <span class="mx-2 text-gray-600" aria-hidden="true">·</span>
+        <a href="./index.html#faq" class="underline decoration-lime-500 underline-offset-4 hover:text-white">FAQ</a>
+        <span class="mx-2 text-gray-600" aria-hidden="true">·</span>
+        <a href="mailto:hello@wittness.tech" class="underline decoration-lime-500 underline-offset-4 hover:text-white">hello@wittness.tech</a>
+      </nav>
+    </main>
+  </body>
+</html>

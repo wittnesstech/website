@@ -21,10 +21,8 @@
       })();
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
+    <!-- Tailwind: prebuilt from tools/tailwind (no CDN, no runtime compile) -->
+    <link rel="stylesheet" href="./css/tailwind.css" />
     <style>
       [x-cloak] {
         display: none !important;
@@ -65,7 +63,7 @@
 
     <main class="relative flex flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
       <a href="./index.html" class="flex items-center justify-center mb-12" aria-label="Wittness Tech — home">
-        <img src="./img/logo/wittness-dark.png" alt="Wittness Tech" class="w-auto h-12" />
+        <img width="999" height="698" decoding="async" src="./img/logo/wittness-dark-header.webp" alt="Wittness Tech" class="w-auto h-12" />
       </a>
 
       <span

@@ -35,10 +35,8 @@
       })();
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
+    <!-- Tailwind: prebuilt from tools/tailwind (no CDN, no runtime compile) -->
+    <link rel="stylesheet" href="./css/tailwind.css" />
     <style>
       [x-cloak] {
         display: none !important;
@@ -85,8 +83,8 @@
     <header class="border-b border-black/5 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-black/60">
       <div class="flex items-center justify-between h-20 max-w-5xl px-6 mx-auto">
         <a href="./index.html" class="flex items-center gap-3" aria-label="Wittness Tech — home">
-          <img src="./img/logo/wittness-light.png" alt="Wittness Tech" class="w-auto h-10 dark:hidden" />
-          <img src="./img/logo/wittness-dark.png" alt="Wittness Tech" class="hidden w-auto h-10 dark:block" />
+          <img width="999" height="698" decoding="async" src="./img/logo/wittness-light-header.webp" alt="Wittness Tech" class="w-auto h-10 dark:hidden" />
+          <img width="999" height="698" decoding="async" src="./img/logo/wittness-dark-header.webp" alt="Wittness Tech" class="hidden w-auto h-10 dark:block" />
         </a>
         <nav class="flex items-center gap-2" aria-label="Product">
           <a

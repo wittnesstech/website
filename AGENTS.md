@@ -14,20 +14,31 @@ Read `business/info.md` for the full business profile, team details, case studie
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Build | Vite | Configured in `vite.config.js` |
-| Styling | Tailwind CSS v4 | Currently loaded via CDN; local build target in `dist/` |
-| Interactivity | Alpine.js | Lightweight reactive UI (plugins: collapse) |
-| Animations | AOS (Animate On Scroll) | `public/js/aos.js` + `public/css/aos.css` |
+| Build | None (prebuilt assets) | Netlify publishes `public/` as-is; nothing is compiled at deploy time |
+| Styling | Tailwind CSS v3.4 | Prebuilt to `public/css/tailwind.css` by `tools/tailwind/` |
+| Interactivity | Alpine.js 3 | CDN (`jsdelivr`), plugins: collapse |
+| Animations | CSS only | AOS was removed (it was loaded but never used) |
 | Forms | Netlify Forms | Contact form in `index.html` |
-| Deployment | Netlify static | Build to `dist/`, deploy statically |
+| Deployment | Netlify static | Git push -> Netlify publishes `public/` |
 
-### Local JS Libraries (bundled in `public/js/`)
+### Styling workflow (important)
 
-- `alpine.js` / `alpine.min.js` - Alpine.js core
-- `tailwind-core.min.js` / `tailwind.min.js` - Tailwind CSS
-- `tailwind-plugins.min.js` - Tailwind plugins (forms, typography, aspect-ratio, line-clamp, container-queries)
-- `aos.js` - AOS animation library
-- `collapse.min.js` - Alpine.js collapse plugin
+`public/css/tailwind.css` is **generated** and committed. After adding or changing
+any Tailwind class in `public/*.html`:
+
+```bash
+tools/tailwind/build.sh        # npm ci on first run, then a minified build
+```
+
+The source of truth is `tools/tailwind/src.css` (Tailwind directives, `@font-face`,
+`.glow`) plus `tools/tailwind/tailwind.config.js` (`darkMode: "class"`, content
+globs over `public/**/*.html`). Never edit `public/css/tailwind.css` by hand.
+
+### Legacy assets (unused, kept for reference)
+
+`public/js/tailwind-*.js`, `public/js/aos.js`, `public/css/aos.css`,
+`public/css/tailwind.min.css` and the original PNG/JPG files replaced by WebP are
+no longer referenced by any page.
 
 ## Project Structure
 
@@ -36,19 +47,26 @@ wittness-website/
 ├── archive/               # old code
 │       └── pineUI.html    # UI component reference (Pines UI library)
 ├── business/              # Business documentation (info.md)
-├── public/
-│   ├── index.html         # Main HTML entrypoint
-│   ├── master.js          # Master js file
-│   ├── style.css          # Tailwind + custom styles
-│   ├── js/                # Backup Local JS libs for dev (CDNs in prod)
-│   ├── css/               # Backup Local Styles for dev 
-│   ├── fonts/             # Custom fonts
-│   └── img/               # Images
-│       ├── logo/          # Brand logos (light/dark, small/full SVG/PNG)
-│       ├── projects/      # Case study images
-│       ├── process/       # Process section images
-│       └── devdojo/       # Stock/template images
-├── dist/                  # Production build (a copy of index.html with CDNs)
+├── public/                # <- the deployed site (Netlify publish directory)
+│   ├── index.html         # Main page
+│   ├── hrm.html           # Product page: HRM
+│   ├── sis.html           # Product page: SIS
+│   ├── pos.html           # Product page: POS
+│   ├── privacy.html, terms.html, thank-you.html, 404.html
+│   ├── css/tailwind.css   # GENERATED - rebuild with tools/tailwind/build.sh
+│   ├── js/                # Legacy libraries (no longer referenced)
+│   ├── fonts/             # Custom fonts (Cyborg Punk)
+│   ├── img/               # Images (WebP in use; original rasters kept)
+│   │   ├── logo/          # Brand logos (light/dark, small/full SVG/PNG)
+│   │   ├── projects/      # Case study images
+│   │   ├── process/       # Process section images
+│   │   └── devdojo/       # Stock/template images
+│   ├── _headers           # Netlify security/cache headers
+│   ├── robots.txt, sitemap.xml, manifest.webmanifest
+│   └── favicon.svg, favicon.ico, apple-touch-icon.png, android-chrome-*.png
+├── tools/tailwind/        # Tailwind build (dev only, never deployed)
+├── business/              # Business documentation (info.md)
+├── archive/               # old code
 ├── AGENTS.md              # This file
 └── README.MD              # Project readme
 ```
@@ -82,7 +100,7 @@ wittness-website/
 
 ### Animation Conventions
 
-- AOS for scroll-triggered entrance animations
+- CSS transitions and keyframes only (no scroll-triggered library)
 - `duration-300` to `duration-500` for hover transitions
 - Gradient underline expansion from center on nav links
 - 5s ease-in-out infinite alternate glow on hero text
@@ -95,9 +113,9 @@ wittness-website/
 4. **Performance**: Keep the site lightweight. Prefer local bundled assets over CDN where feasible.
 5. **Static deployment**: No server-side rendering. All functionality must work as static HTML/JS/CSS.
 6. **Alpine.js for interactivity**: Use Alpine.js `x-data`, `x-show`, `x-transition` patterns for any new interactive elements.
-7. **AOS for animations**: Use `data-aos` attributes for scroll-triggered animations.
+7. **Animations**: Use CSS transitions (`duration-300`/`duration-500`) and keyframes; keep motion subtle and respect `prefers-reduced-motion` where practical.
 8. **Contact form**: Uses Netlify Forms. Do not break the `netlify` attribute on the form element.
-9. **Image assets**: Logos are in `public/img/logo/` with dark/light and full/small variants.
+9. **Image assets**: Logos are in `public/img/logo/` with dark/light and full/small variants. Ship WebP for page images, always set `width`/`height` (prevents layout shift) and `loading="lazy"` + `decoding="async"` below the fold. Add `w-auto` when CSS controls the height.
 10. **UI reference**: `pineUI.html` contains Pines UI component examples (Alpine.js + Tailwind) that can be adapted for new components.
 
 ## Tasks You May Be Asked To Do
@@ -106,7 +124,7 @@ wittness-website/
 - Add new sections or pages (services, blog, testimonials)
 - Improve responsive design and accessibility
 - Optimize performance (image compression, asset bundling)
-- Migrate from CDN-loaded Tailwind to local build pipeline
+- Rebuild `public/css/tailwind.css` (`tools/tailwind/build.sh`) after changing classes
 - Integrate new Alpine.js components from `pineUI.html` reference
 - Update the contact form or add new lead capture elements
 - Maintain SEO meta tags and Open Graph data

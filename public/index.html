@@ -44,6 +44,106 @@
     <meta name="twitter:image" content="https://wittness.tech/img/og.png" />
     <meta name="twitter:image:alt" content="Wittness Tech — Bespoke software solutions for SMEs" />
 
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://wittness.tech/#organization",
+          "name": "Wittness Tech",
+          "url": "https://wittness.tech/",
+          "logo": "https://wittness.tech/android-chrome-512x512.png",
+          "image": "https://wittness.tech/img/og.png",
+          "description": "Bespoke software consultancy for SMEs: custom web applications, process automation, e-commerce, ERP platforms and data analytics. Founded in 1992.",
+          "email": "hello@wittness.tech",
+          "foundingDate": "1992",
+          "founder": {
+            "@type": "Person",
+            "name": "Muhammad Usman Shahid",
+            "jobTitle": "Founder and CTO"
+          },
+          "sameAs": [
+            "https://x.com/wittnesstech",
+            "https://github.com/wittnesstech",
+            "https://instagram.com/wittnesstech"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://wittness.tech/#website",
+          "url": "https://wittness.tech/",
+          "name": "Wittness Tech",
+          "publisher": {
+            "@id": "https://wittness.tech/#organization"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://wittness.tech/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How does a project start?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "With a conversation. We work through your business overview — the problem to solve and the end goal — then, if we're a fit, you get a written proposal: technical specification, support plan and cost. Nothing gets built before you've seen it and agreed to it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How long will it take?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "We won't guess before we've scoped it. Timings come out of the Solution Engineering phase alongside the technical specification, so you know what you're committing to before development begins."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do you price a project?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Per project, after scoping — there's no off-the-shelf subscription to sign up for. Budget-defined stacks is one of our hallmark values: we choose technology that fits your budget, not the other way around."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Who owns the software you build?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You commission bespoke software for your business. Ownership, source access, hosting and support terms are written into the contract, and we walk you through that before anything is signed."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can you work with the systems we already run?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It's one of our hallmark values — integration of modern and legacy systems. Replacing everything at once isn't required; we connect new software to the databases and tools you already depend on."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens after launch?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Deployment, onboarding, support ticketing, maintenance and QA. That's the Operational Analysis phase of our process, so you're not handed a zip file and left to it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are the live demos real?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "They're real systems running on sample data. Public demos such as the POS are read-only, so click anything — production data lives in separate environments. Our terms go into more detail."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <script>
       // Apply the stored/system theme before paint to avoid a flash of the wrong theme.
       (function () {
@@ -56,76 +156,14 @@
     </script>
     <!-- Alpine Plugins -->
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-    <!-- <script src="./js/collapse.min.js"></script> -->
 
     <!-- Alpine Core -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- <script src="./js/alpine.min.js"></script> -->
-    <!-- Tailwind Core -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- <script src="./js/tailwind-core.min.js"></script> -->
 
-    <!-- Tailwind Plugins -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
-    <!-- <script src="./js/tailwind-plugins.min.js"></script> -->
-
-    <script src="./js/aos.js"></script>
-
-    <!-- <link rel="stylesheet" href="./public/css/tailwind.min.css" /> -->
-    <link rel="stylesheet" href="./css/aos.css" />
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              clifford: "#da373d",
-            },
-          },
-        },
-        // plugins: [require("@tailwindcss/forms")],
-      };
-    </script>
-
-    <style type="text/tailwindcss">
-      div {
-        /* border: 2px solid green; */
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      @font-face {
-        font-family: "Cyborg Punk";
-        src: url("./fonts/Cyborg\ Punk.eot");
-        src: local("Cyborg Punk"), local("CyborgPunk"), url("./fonts/Cyborg\ Punk.woff") format("woff"),
-          url("./fonts/Cyborg\ Punk.ttf") format("ttf");
-        /* url("GraublauWeb.svg#grablau") format("svg"); */
-      }
-      .glow {
-        text-transform: uppercase;
-        animation: glow 5s ease-in-out infinite alternate;
-        text-align: center;
-        /* border: 2px solid red; */
-        /* font-size: 50px; */
-        -webkit-text-stroke-width: 1px;
-        -webkit-text-stroke-color: black;
-      }
-
-      @keyframes glow {
-        from {
-          text-shadow: 0 0 5px greenyellow;
-        }
-        to {
-          text-shadow: 0 0 30px lime;
-        }
-      }
-      @layer utilities {
-        .content-auto {
-          content-visibility: auto;
-        }
-      }
-    </style>
+    <!-- Tailwind: prebuilt from tools/tailwind (no CDN, no runtime compile) -->
+    <link rel="stylesheet" href="./css/tailwind.css" />
+    <!-- Hero typeface: preload so the headline paints with the right font -->
+    <link rel="preload" href="./fonts/Cyborg Punk.woff2" as="font" type="font/woff2" crossorigin />
 
     <style>
       [x-cloak] {
@@ -239,7 +277,7 @@
           >
             <a href="#top" class="flex items-center w-1/4 py-4 pl-6 pr-4 space-x-2 font-extrabold text-white md:py-0">
               <span class="flex items-center justify-center flex-shrink-0 w-16 h-16 text-gray-900 rounded-full">
-                <img src="./img/logo/wittness-sm-dark.png" alt="Wittness Tech" />
+                <img width="778" height="562" decoding="async" src="./img/logo/wittness-sm-dark.webp" alt="Wittness Tech" />
               </span>
               <span> </span>
             </a>
@@ -709,7 +747,7 @@
           </div>
           <div class="w-full md:w-1/2">
             <div class="w-full h-auto overflow-hidden rounded-md shadow-xl sm:rounded-xl">
-              <img src="./img/story.jpg" alt="Wittness Tech engineers at work" />
+              <img width="640" height="592" decoding="async" loading="lazy" src="./img/story.webp" alt="Wittness Tech engineers at work" />
             </div>
           </div>
         </div>
@@ -769,7 +807,7 @@
           </div>
           <!-- Right Image -->
           <div class="relative top-0 right-0 h-64 mt-12 md:-mt-16 md:absolute md:h-96">
-            <img src="./img/process/process_04.png" alt="Illustration of our design process" class="object-cover mt-3 mr-5 h-80 lg:h-96" />
+            <img width="1024" height="771" decoding="async" loading="lazy" src="./img/process/process_04.webp" alt="Illustration of our design process" class="object-cover w-auto mt-3 mr-5 h-80 lg:h-96" />
           </div>
         </div>
 
@@ -795,7 +833,7 @@
         <div
           class="box-border relative w-full max-w-md px-4 mt-5 mb-4 -ml-5 text-center bg-no-repeat bg-contain border-solid md:ml-0 md:mt-0 md:max-w-none lg:mb-0 md:w-1/2 xl:pl-10"
         >
-          <img src="./img/process/process_01.png" alt="Illustration for the Business analysis step" class="p-2 pl-6 pr-5 xl:pl-16 xl:pr-20" />
+          <img width="1024" height="843" decoding="async" loading="lazy" src="./img/process/process_01.webp" alt="Illustration for the Business analysis step" class="p-2 pl-6 pr-5 xl:pl-16 xl:pr-20" />
         </div>
 
         <!-- Content -->
@@ -872,7 +910,7 @@
         <div
           class="box-border relative w-full max-w-md px-4 mt-10 mb-4 text-center bg-no-repeat bg-contain border-solid md:mt-0 md:max-w-none lg:mb-0 md:w-1/2"
         >
-          <img src="./img/process/process_02.png" alt="Illustration for the Solution Analysis step" class="pl-4 sm:pr-10 xl:pl-10 lg:pr-32" />
+          <img width="1024" height="1024" decoding="async" loading="lazy" src="./img/process/process_02.webp" alt="Illustration for the Solution Analysis step" class="pl-4 sm:pr-10 xl:pl-10 lg:pr-32" />
         </div>
       </div>
       <div
@@ -882,7 +920,7 @@
         <div
           class="box-border relative w-full max-w-md px-4 mt-5 mb-4 -ml-5 text-center bg-no-repeat bg-contain border-solid md:ml-0 md:mt-0 md:max-w-none lg:mb-0 md:w-1/2 xl:pl-10"
         >
-          <img src="./img/process/process_03.png" alt="Illustration for the Operational Analysis step" class="p-2 pl-6 pr-5 xl:pl-16 xl:pr-20" />
+          <img width="1024" height="567" decoding="async" loading="lazy" src="./img/process/process_03.webp" alt="Illustration for the Operational Analysis step" class="p-2 pl-6 pr-5 xl:pl-16 xl:pr-20" />
         </div>
 
         <!-- Content -->
@@ -939,7 +977,7 @@
           </div>
           <!-- Right Image -->
           <div class="relative top-0 right-0 h-64 mt-12 md:-mt-16 md:absolute md:h-96">
-            <img src="./img/process/process_05.png" alt="Illustration of our experienced consultants" class="object-cover mt-3 mr-5 h-80 lg:h-96" />
+            <img width="768" height="768" decoding="async" loading="lazy" src="./img/process/process_05.webp" alt="Illustration of our experienced consultants" class="object-cover w-auto mt-3 mr-5 h-80 lg:h-96" />
           </div>
         </div>
 
@@ -968,8 +1006,8 @@
           class="box-border relative w-full max-w-md px-4 mt-5 mb-4 -ml-5 text-center bg-no-repeat bg-contain border-solid md:ml-0 md:mt-0 md:max-w-none lg:mb-0 md:w-1/2 xl:pl-10"
         >
           <div class="p-2 pl-6 pr-5 xl:pl-16 xl:pr-20">
-            <img src="./img/logo/wittness-light.png" alt="Wittness Tech" class="dark:hidden" />
-            <img src="./img/logo/wittness-dark.png" alt="Wittness Tech" class="hidden dark:block" />
+            <img width="999" height="698" decoding="async" loading="lazy" src="./img/logo/wittness-light.webp" alt="Wittness Tech" class="dark:hidden" />
+            <img width="999" height="698" decoding="async" loading="lazy" src="./img/logo/wittness-dark.webp" alt="Wittness Tech" class="hidden dark:block" />
           </div>
         </div>
 
@@ -1135,7 +1173,7 @@
           >
             <div
               class="block w-full transition duration-300 ease-in-out transform bg-center bg-cover h-96 group-hover:scale-110 bg-red-200"
-              style="background-image: url('./img/projects/fleet.png')"
+              style="background-image: url('./img/projects/fleet.webp')"
             ></div>
             <div class="relative z-20 w-full h-full py-8 text-white bg-red-700 border-t-0 border-yellow-200 px-7">
               <span
@@ -1163,7 +1201,7 @@
           <div class="relative w-full flex flex-col items-start justify-around h-full overflow-hidden rounded-xl group">
             <div
               class="block w-full transition duration-300 ease-in-out transform bg-center bg-cover h-96 group-hover:scale-110 bg-blue-300"
-              style="background-image: url('./img/projects/restaurant.png')"
+              style="background-image: url('./img/projects/restaurant.webp')"
             ></div>
             <div class="relative z-20 w-full h-auto py-8 text-white bg-blue-600 border-t-0 border-yellow-200 px-7">
               <span
@@ -1190,7 +1228,7 @@
             <div class="relative w-full flex flex-col items-start justify-around h-full overflow-hidden rounded-xl group">
             <div
               class="block w-full transition duration-300 ease-in-out transform bg-center bg-cover h-96 group-hover:scale-110 bg-green-300"
-              style="background-image: url('./img/projects/school.png')"
+              style="background-image: url('./img/projects/school.webp')"
             ></div>
             <div
               class="relative z-20 flex flex-col items-start justify-center w-full h-auto py-8 text-white bg-green-700 border-t-0 border-yellow-200 sm:h-full xl:h-full px-7"
