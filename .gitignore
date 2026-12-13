@@ -1,3 +1,4 @@
 .vscode/settings.json
 .git.old
 node_modules
+archive/

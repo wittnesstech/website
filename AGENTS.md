@@ -15,30 +15,34 @@ Read `business/info.md` for the full business profile, team details, case studie
 | Layer | Technology | Notes |
 |-------|-----------|-------|
 | Build | None (prebuilt assets) | Netlify publishes `public/` as-is; nothing is compiled at deploy time |
-| Styling | Tailwind CSS v3.4 | Prebuilt to `public/css/tailwind.css` by `tools/tailwind/` |
-| Interactivity | Alpine.js 3 | CDN (`jsdelivr`), plugins: collapse |
+| Styling | Tailwind CSS v3.4 | Built to `public/css/tailwind.css`, then inlined into each page by `tools/tailwind/` |
+| Interactivity | Alpine.js 3 | Self-hosted in `public/js/alpine.min.js` (+ `collapse.min.js`), no CDN |
 | Animations | CSS only | AOS was removed (it was loaded but never used) |
 | Forms | Netlify Forms | Contact form in `index.html` |
 | Deployment | Netlify static | Git push -> Netlify publishes `public/` |
 
 ### Styling workflow (important)
 
-`public/css/tailwind.css` is **generated** and committed. After adding or changing
-any Tailwind class in `public/*.html`:
+`public/css/tailwind.css` is **generated** and committed. The build then copies
+that stylesheet into a `<style data-tailwind>` block in every page so it cannot
+block rendering. After adding or changing any Tailwind class in `public/*.html`:
 
 ```bash
-tools/tailwind/build.sh        # npm ci on first run, then a minified build
+tools/tailwind/build.sh        # npm ci on first run, minified build + inline
 ```
 
 The source of truth is `tools/tailwind/src.css` (Tailwind directives, `@font-face`,
 `.glow`) plus `tools/tailwind/tailwind.config.js` (`darkMode: "class"`, content
-globs over `public/**/*.html`). Never edit `public/css/tailwind.css` by hand.
+globs over `public/**/*.html`). Never edit `public/css/tailwind.css` or the inline
+style block by hand; `tools/tailwind/inline-css.mjs` rewrites the latter.
 
 ### Legacy assets (unused, kept for reference)
 
 `public/js/tailwind-*.js`, `public/js/aos.js`, `public/css/aos.css`,
 `public/css/tailwind.min.css` and the original PNG/JPG files replaced by WebP are
-no longer referenced by any page.
+no longer referenced by any page. These are the only legacy JS/CSS assets —
+`public/js/alpine.min.js` and `public/js/collapse.min.js` are the live Alpine
+runtime and must not be removed.
 
 ## Project Structure
 
@@ -53,14 +57,15 @@ wittness-website/
 │   ├── sis.html           # Product page: SIS
 │   ├── pos.html           # Product page: POS
 │   ├── privacy.html, terms.html, thank-you.html, 404.html
-│   ├── css/tailwind.css   # GENERATED - rebuild with tools/tailwind/build.sh
-│   ├── js/                # Legacy libraries (no longer referenced)
+│   ├── css/tailwind.css   # GENERATED - build + inline with tools/tailwind/build.sh
+│   ├── js/                # Self-hosted alpine.min.js + collapse.min.js (actively used)
 │   ├── fonts/             # Custom fonts (Cyborg Punk)
 │   ├── img/               # Images (WebP in use; original rasters kept)
 │   │   ├── logo/          # Brand logos (light/dark, small/full SVG/PNG)
 │   │   ├── projects/      # Case study images
 │   │   ├── process/       # Process section images
-│   │   └── devdojo/       # Stock/template images
+│   │   ├── team/          # Team avatars (WebP)
+│   │   └── devdojo/       # Stock/template images (WebP variants for the page)
 │   ├── _headers           # Netlify security/cache headers
 │   ├── robots.txt, sitemap.xml, manifest.webmanifest
 │   └── favicon.svg, favicon.ico, apple-touch-icon.png, android-chrome-*.png
